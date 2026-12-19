@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Keylift — Sneltoetsen voor Windows en macOS</title>
+  <link rel="icon" href="icons/keylift.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <a class="brand" href="#home"><img src="icons/keylift.svg" width="36" height="36" alt="">Keylift</a>
+    <div class="tools">
+      <a id="browse" href="#bibliotheek">Bibliotheek</a>
+      <a id="home" href="#home" hidden>← Start</a>
+      <a id="settings" href="#instellingen">Instellingen</a>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <section class="hero" id="landing">
+      <div class="art" aria-hidden="true">
+        <b>Ctrl</b><b>⌘</b><b><img src="icons/keylift.svg" alt=""></b>
+      </div>
+      <div>
+        <h1>Leer je sneltoetsen<span>.</span></h1>
+        <p>Oefen met kaartjes of test wat je al kent.</p>
+        <div class="actions">
+          <button id="start">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="7" width="14" height="14" rx="3"/><path d="M3 15V6a3 3 0 0 1 3-3h9M11 14h6m-3-3v6"/></svg>
+            Nieuwe oefensessie
+          </button>
+          <button id="test">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            Nieuwe test
+          </button>
+        </div>
+        <small id="summary"></small>
+      </div>
+    </section>
+    <p role="alert" id="warning" hidden></p>
+    <div id="library" hidden>
+      <div class="bar">
+        <div>
+          <h1>Bibliotheek</h1>
+          <small id="libraryTotal"></small>
+        </div>
+        <button id="add">＋ Sneltoets toevoegen</button>
+      </div>
+      <div class="layout">
+      <aside>
+        <select id="filterOS" aria-label="Filter op platform">
+          <option value="">Alle platforms</option>
+          <option value="Windows">Windows</option>
+          <option value="macOS">macOS</option>
+        </select>
+        <small>Systemen en apps</small>
+        <nav id="apps" aria-label="Filter op systeem of app"></nav>
+      </aside>
+      <section class="library">
+        <div class="bar">
+          <h2>Sneltoetsen <span id="count" aria-live="polite"></span></h2>
+          <input id="search" type="search" aria-label="Zoek sneltoetsen" placeholder="Zoek op actie, app of toets…">
+        </div>
+        <div id="list"></div>
+        <p class="note">Toetsen kunnen verschillen per taal, versie en instelling.</p>
+      </section>
+      </div>
+    </div>
+    <form id="setup" hidden>
+      <h1>Instellingen</h1>
+      <div class="preferences">
+        <section>
+          <h2>Sessies</h2>
+          <label>Aantal kaartjes per sessie<input id="size" type="number" min="1" required></label>
+          <label>Vraagrichting<select id="direction">
+            <option value="mixed">Willekeurig per kaartje</option>
+            <option value="keys">Welke toetsen horen bij de actie?</option>
+            <option value="action">Wat doet de sneltoets?</option>
+          </select></label>
+          <label class="skip"><input type="checkbox" id="skipLearned"> Geleerde kaarten overslaan bij oefenen</label>
+          <p id="available"></p>
+        </section>
+        <section>
+          <h2>Frequentie per app</h2>
+          <p>Vink aan wat je wilt oefenen en testen. Bij willekeurig oefenen telt Laag 1×, Medium 2× en Hoog 4× zolang er kaarten over zijn.</p>
+          <button type="button" class="link" id="toggle"></button>
+          <button type="button" class="link" id="resetWeights">Alles op Medium</button>
+          <div id="choices"></div>
+        </section>
+      </div>
+      <div class="savebar">
+        <span id="settingsError" role="alert"></span>
+        <span id="saved" role="status"></span>
+        <button id="go">Instellingen opslaan</button>
+      </div>
+    </form>
+  </main>
+  <dialog id="modal" aria-labelledby="heading">
+    <button class="close" aria-label="Sluiten">×</button>
+    <h2 id="heading"></h2>
+    <section id="platform">
+      <p id="platformHint"></p>
+      <div id="testFormat" hidden>
+        <div class="formats" role="radiogroup" aria-label="Antwoordvorm">
+          <label><input type="radio" name="format" value="choice" checked>Meerkeuze</label>
+          <label><input type="radio" name="format" value="type" id="typeKeys">Zelf typen</label>
+        </div>
+        <p id="formatHint">Kies uit vier antwoorden.</p>
+      </div>
+      <div id="systems" role="group" aria-label="Platform"></div>
+      <form id="practiceSetup" hidden>
+        <button type="button" id="customize" class="link" aria-expanded="false" aria-controls="sessionOptions">Sessie aanpassen</button>
+        <div id="sessionOptions" hidden>
+          <label for="sessionSize">Aantal kaarten
+            <input id="sessionSize" type="number" min="1" required>
+          </label>
+          <div class="sessionBar">
+            <strong id="sessionCount">Systemen en apps</strong>
+            <button type="button" class="link" id="sessionToggle"></button>
+          </div>
+          <div id="sessionApps" role="group" aria-labelledby="sessionCount"></div>
+        </div>
+        <p id="sessionInfo" role="status"></p>
+        <button id="begin">Start oefensessie</button>
+      </form>
+      <p id="empty"></p>
+      <button id="practiceFirst" hidden>Eerst oefenen</button>
+      <button id="tryTest" hidden>Proeftest zonder voortgang</button>
+      <a id="adjust" href="#instellingen" class="link">Instellingen aanpassen</a>
+    </section>
+    <form id="editor">
+      <label>Systeem of app<select id="app"></select></label>
+      <label>Actie<input id="action" required maxlength="90" placeholder="Bijv. Document opslaan"></label>
+      <label>Sneltoets<input id="keys" required maxlength="48" placeholder="Bijv. Ctrl + S"></label>
+      <p>Je eigen sneltoetsen blijven in deze browser bewaard.</p>
+      <p id="error" role="alert"></p>
+      <button>Opslaan</button>
+    </form>
+    <section id="quiz" aria-live="polite"></section>
+  </dialog>
+</body>
+</html>
